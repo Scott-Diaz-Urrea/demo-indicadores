@@ -1,0 +1,1 @@
+{ "name": "demo-indicadores", "private": true, "type": "module", "scripts": { "test": "node pruebas.js" } }

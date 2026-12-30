@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Panel de indicadores · Demo de BrainCore</title>
+<meta name="description" content="Demostración de un panel de ventas: carga un Excel o CSV y mira cómo va el negocio, qué revisar y por qué. Datos ficticios.">
+<meta name="theme-color" content="#071426">
+<meta property="og:title" content="Panel de indicadores · Demo de BrainCore">
+<meta property="og:description" content="El informe mensual que alguien arma a mano en Excel, listo en segundos. Demostración con datos ficticios.">
+<meta property="og:site_name" content="BrainCore"><meta property="og:type" content="website">
+<meta property="og:image" content="https://scott-diaz-urrea.github.io/demo-indicadores/img/portada.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..800&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<link rel="modulepreload" href="logica.js"><link rel="modulepreload" href="datos.js">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<svg class="simbolos" aria-hidden="true">
+  <symbol id="i-panel" viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19zM12 10v4.5M12 17.4v.1"/></symbol>
+  <symbol id="i-filtro" viewBox="0 0 24 24"><path d="M3 6h18M6.5 12h11M10 18h4"/></symbol>
+  <symbol id="i-archivo" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-volver" viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7M3 12h18"/></symbol>
+  <symbol id="i-ir" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-sube" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-baja" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-bien" viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 7"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+</svg>
+<a class="saltar" href="#contenido" id="saltar">Ir al contenido</a>
+
+<header class="barra">
+  <a class="marca" href="#panel"><img src="img/icono.png" width="36" height="36" alt=""><span><b>Panel de indicadores</b><small>Demostración con datos ficticios</small></span></a>
+  <nav class="secciones" aria-label="Principal"><a href="#panel" data-ir="panel">Panel</a><a href="#archivo" data-ir="archivo">Cargar archivo</a></nav>
+  <div class="acciones"><button type="button" data-accion="reiniciar">Reiniciar demo</button><button type="button" data-accion="imprimir">Imprimir o PDF</button><button type="button" class="lleno" data-accion="recorrido">Recorrido guiado</button></div>
+  <details class="menu"><summary aria-label="Más opciones"><svg><use href="#i-mas"/></svg></summary><div><button type="button" data-accion="recorrido">Recorrido guiado</button><button type="button" data-accion="imprimir">Imprimir o guardar en PDF</button><button type="button" data-accion="reiniciar">Reiniciar demo</button></div></details>
+</header>
+
+<div class="franja" id="franja">
+  <div id="lugar-filtros">
+  <form class="filtros" id="filtros" aria-label="Filtros">
+    <fieldset class="periodo"><legend>Período</legend><div class="opciones">
+      <label><input type="radio" name="preset" value="mes"><span id="nombre-mes">Último mes</span></label>
+      <label><input type="radio" name="preset" value="trimestre"><span>3 meses</span></label>
+      <label><input type="radio" name="preset" value="todo"><span>Todo</span></label>
+      <label><input type="radio" name="preset" value="fechas"><span>Otras fechas</span></label></div>
+    </fieldset>
+    <div class="fechas" id="fechas" hidden>
+      <label>Desde<input type="date" name="desde" aria-describedby="error-fechas"></label>
+      <label>Hasta<input type="date" name="hasta" aria-describedby="error-fechas"></label>
+      <p class="error" id="error-fechas" role="alert"></p>
+    </div>
+    <label>Sucursal<select name="sucursal" id="f-sucursal"></select></label>
+    <label>Vendedor<select name="vendedor"></select></label>
+    <label>Producto<select name="producto"></select></label>
+    <button type="button" class="quitar" id="quitar" hidden>Quitar filtros</button>
+  </form>
+  </div>
+</div>
+
+<main id="contenido">
+  <section id="v-panel" class="vista" aria-label="Panel"></section>
+  <section id="v-detalle" class="vista" aria-label="Detalle" hidden></section>
+  <section id="v-archivo" class="vista" aria-label="Cargar archivo" hidden></section>
+  <noscript><p class="vacio">Esta demostración necesita JavaScript para funcionar.</p></noscript>
+</main>
+
+<footer class="pie"><p id="pie-texto">Demostración con datos ficticios. Las personas, sucursales y ventas son inventadas.</p><p><a href="https://scott-diaz-urrea.github.io/portafolio-profesional/">Hecho por BrainCore</a></p></footer>
+
+<nav class="abajo" aria-label="Accesos rápidos">
+  <a href="#panel" data-ir="panel"><svg aria-hidden="true"><use href="#i-panel"/></svg>Panel</a>
+  <button type="button" id="ir-alertas"><svg aria-hidden="true"><use href="#i-alerta"/></svg><span>Alertas</span><i id="cuenta-alertas" hidden></i></button>
+  <button type="button" id="abrir-filtros"><svg aria-hidden="true"><use href="#i-filtro"/></svg><span>Filtros</span><i id="cuenta-filtros" hidden></i></button>
+  <a href="#archivo" data-ir="archivo"><svg aria-hidden="true"><use href="#i-archivo"/></svg>Archivo</a>
+</nav>
+
+<dialog class="hoja" id="hoja-filtros" aria-labelledby="titulo-hoja"><div class="hoja-cab"><h2 id="titulo-hoja">Filtros</h2><button type="button" class="redondo" id="cerrar-filtros" aria-label="Cerrar filtros"><svg aria-hidden="true"><use href="#i-cerrar"/></svg></button></div><div id="lugar-hoja"></div><button type="button" class="boton ancho" id="ver-resultado">Ver resultado</button></dialog>
+<div class="globo" id="globo" hidden></div>
+<p class="aviso" id="aviso" role="status"></p>
+</body>
+</html>
